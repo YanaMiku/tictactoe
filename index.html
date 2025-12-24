@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Modern</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           CSS (STYLING & ANIMASI)
+           ========================================= */
+        :root {
+            --bg-color: #1a1a2e;
+            --container-bg: #16213e;
+            --text-color: #e94560;
+            --accent-color: #0f3460;
+            --x-color: #4cc9f0; /* Cyan Neon */
+            --o-color: #f72585; /* Pink Neon */
+            --gap-size: 4px; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: linear-gradient(to right, var(--x-color), var(--o-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            background: var(--container-bg);
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+        }
+
+        select, button {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+            font-size: 0.85rem;
+        }
+
+        select {
+            background: var(--accent-color);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Styling untuk dropdown yang dinonaktifkan */
+        select:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        button.primary-btn {
+            background: linear-gradient(45deg, var(--x-color), #4361ee);
+            color: white;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        button:hover:not(:disabled), select:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .status {
+            font-size: 1.1rem;
+            padding: 6px 18px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rule-text {
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .game-board-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1; 
+            max-width: 500px; 
+            max-height: 500px;
+            padding: 8px;
+            background: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .game-board {
+            display: grid;
+            gap: var(--gap-size);
+            width: 100%;
+            height: 100%;
+        }
+
+        .cell {
+            background: var(--bg-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.5);
+            transition: background 0.2s;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .cell:hover { background: #232342; }
+        .cell.taken { cursor: not-allowed; }
+
+        .mark-svg {
+            width: 80%;
+            height: 80%;
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: draw 0.4s forwards ease-out;
+        }
+
+        .x-mark { stroke: var(--x-color); color: var(--x-color); }
+        .o-mark { stroke: var(--o-color); color: var(--o-color); }
+
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+
+        #win-line {
+            position: absolute; top: 0; left: 0;
+            pointer-events: none; width: 100%; height: 100%; z-index: 10;
+        }
+
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 999;
+        }
+
+        .win-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .win-modal.show { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            width: 320px;
+        }
+
+        .win-modal.show .modal-content { transform: scale(1); }
+
+        .modal-title { font-size: 1.2rem; color: #a0a0b0; margin-bottom: 10px; }
+
+        .modal-winner-display {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px currentColor); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 25px currentColor); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 10px currentColor); }
+        }
+
+        .modal-btn {
+            background: linear-gradient(45deg, var(--x-color), #4361ee);
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .game-board-wrapper { max-width: 95vw; }
+            .modal-winner-display { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div id="win-modal" class="win-modal">
+    <div class="modal-content">
+        <div id="modal-title" class="modal-title">Pemenang!</div>
+        <div id="modal-winner" class="modal-winner-display">X</div>
+        <button id="modal-restart" class="modal-btn">Main Lagi!</button>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Tic Tac Toe</h1>
+
+    <div class="controls">
+        <select id="grid-size" title="Ukuran Papan"></select>
+        <select id="game-mode" title="Mode Permainan">
+            <option value="pvp">Pemain vs Pemain</option>
+            <option value="ai">Pemain vs AI</option>
+        </select>
+        <select id="difficulty" title="Tingkat Kesulitan AI">
+            <option value="easy">AI: Mudah</option>
+            <option value="normal">AI: Normal</option>
+            <option value="hard">AI: Sulit</option>
+        </select>
+        <button id="reset-btn" class="primary-btn">Reset</button>
+    </div>
+
+    <div class="info-panel">
+        <div class="status">
+            <span id="status-text">Giliran:</span>
+            <span id="turn-indicator" class="turn-indicator" style="color: var(--x-color)">X</span>
+        </div>
+        <div id="rule-text" class="rule-text">Aturan: 3 simbol berurutan</div>
+    </div>
+
+    <div class="game-board-wrapper">
+        <canvas id="win-line"></canvas>
+        <div id="board" class="game-board"></div>
+    </div>
+</div>
+
+<script>
+    const boardElement = document.getElementById('board');
+    const statusText = document.getElementById('status-text');
+    const turnIndicator = document.getElementById('turn-indicator');
+    const ruleText = document.getElementById('rule-text');
+    const resetButton = document.getElementById('reset-btn');
+    const gridSizeSelect = document.getElementById('grid-size');
+    const gameModeSelect = document.getElementById('game-mode');
+    const difficultySelect = document.getElementById('difficulty');
+    const winCanvas = document.getElementById('win-line');
+    const ctx = winCanvas.getContext('2d');
+    
+    const winModal = document.getElementById('win-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalWinner = document.getElementById('modal-winner');
+    const modalRestart = document.getElementById('modal-restart');
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    let size = 3;
+    let winLength = 3;
+    let board = [];
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let humanPlayer = 'X';
+    let aiPlayer = 'O';
+    let confettiParticles = [];
+    let confettiAnimationId = null;
+
+    function populateGridOptions() {
+        for (let i = 3; i <= 16; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.text = `${i}x${i}`;
+            if (i === 3) option.selected = true;
+            gridSizeSelect.appendChild(option);
+        }
+    }
+    populateGridOptions();
+
+    // Fungsi untuk mengontrol ketersediaan dropdown AI
+    function updateDifficultyVisibility() {
+        const isPvP = gameModeSelect.value === 'pvp';
+        difficultySelect.disabled = isPvP;
+    }
+
+    function initGame() {
+        updateDifficultyVisibility();
+        
+        size = parseInt(gridSizeSelect.value);
+        winLength = size <= 5 ? size : 5;
+        ruleText.innerText = `Aturan: ${winLength} simbol berurutan untuk menang`;
+
+        board = Array(size * size).fill('');
+        currentPlayer = 'X';
+        gameActive = true;
+        
+        statusText.innerText = "Giliran:";
+        turnIndicator.innerText = currentPlayer;
+        turnIndicator.style.color = currentPlayer === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+        
+        ctx.clearRect(0, 0, winCanvas.width, winCanvas.height);
+        stopConfetti();
+        winModal.classList.remove('show');
+        
+        boardElement.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        boardElement.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+        
+        renderBoard();
+        resizeCanvas();
+
+        if (gameModeSelect.value === 'ai' && currentPlayer === aiPlayer) {
+            setTimeout(makeAiMove, 400);
+        }
+    }
+
+    function resizeCanvas() {
+        const wrapper = document.querySelector('.game-board-wrapper');
+        winCanvas.width = wrapper.clientWidth;
+        winCanvas.height = wrapper.clientHeight;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+    }
+
+    function renderBoard() {
+        boardElement.innerHTML = '';
+        board.forEach((cell, index) => {
+            const cellElement = document.createElement('div');
+            cellElement.classList.add('cell');
+            cellElement.dataset.index = index;
+            if (cell !== '') {
+                cellElement.classList.add('taken');
+                cellElement.appendChild(createMarkSVG(cell));
+            }
+            cellElement.addEventListener('click', handleCellClick);
+            boardElement.appendChild(cellElement);
+        });
+    }
+
+    function createMarkSVG(type) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.classList.add("mark-svg");
+        svg.classList.add(type === 'X' ? 'x-mark' : 'o-mark');
+        svg.setAttribute("viewBox", "0 0 100 100");
+        const strokeW = size > 10 ? 15 : 10;
+
+        if (type === 'X') {
+            const p1 = document.createElementNS(svgNS, "path");
+            p1.setAttribute("d", "M 25 25 L 75 75");
+            p1.setAttribute("stroke-width", strokeW);
+            const p2 = document.createElementNS(svgNS, "path");
+            p2.setAttribute("d", "M 75 25 L 25 75");
+            p2.setAttribute("stroke-width", strokeW);
+            svg.append(p1, p2);
+        } else {
+            const c = document.createElementNS(svgNS, "circle");
+            c.setAttribute("cx", "50");
+            c.setAttribute("cy", "50");
+            c.setAttribute("r", "30");
+            c.setAttribute("stroke-width", strokeW);
+            svg.appendChild(c);
+        }
+        return svg;
+    }
+
+    function handleCellClick(e) {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+        const index = parseInt(cell.dataset.index);
+        if (board[index] !== '' || !gameActive) return;
+        if (gameModeSelect.value === 'ai' && currentPlayer === aiPlayer) return;
+        makeMove(index);
+    }
+
+    function makeMove(index) {
+        board[index] = currentPlayer;
+        renderBoard(); 
+
+        const winData = checkWin(board, currentPlayer);
+        if (winData) {
+            endGame(false, winData);
+        } else if (!board.includes('')) {
+            endGame(true);
+        } else {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            turnIndicator.innerText = currentPlayer;
+            turnIndicator.style.color = currentPlayer === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+            if (gameModeSelect.value === 'ai' && currentPlayer === aiPlayer) {
+                setTimeout(makeAiMove, 500);
+            }
+        }
+    }
+
+    function makeAiMove() {
+        if (!gameActive) return;
+        const available = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+        if (available.length === 0) return;
+        
+        let move = -1;
+        const difficulty = difficultySelect.value;
+
+        if (difficulty === 'easy') {
+            move = available[Math.floor(Math.random() * available.length)];
+        } else {
+            // Normal & Hard: Coba menang atau blokir
+            move = findWinningMove(aiPlayer);
+            if (move === -1) move = findWinningMove(humanPlayer);
+            
+            // Jika Normal, terkadang masih random. Jika Hard, prioritaskan tengah atau random cerdas
+            if (move === -1) {
+                if (difficulty === 'hard' && board[Math.floor(board.length/2)] === '') {
+                    move = Math.floor(board.length/2);
+                } else {
+                    move = available[Math.floor(Math.random() * available.length)];
+                }
+            }
+        }
+        
+        if (move !== -1) makeMove(move);
+    }
+
+    function findWinningMove(player) {
+        for (let i = 0; i < board.length; i++) {
+            if (board[i] === '') {
+                board[i] = player;
+                if (checkWin(board, player)) {
+                    board[i] = '';
+                    return i;
+                }
+                board[i] = '';
+            }
+        }
+        return -1;
+    }
+
+    function checkWin(currentBoard, player) {
+        const check = (r, c, dr, dc) => {
+            let indices = [];
+            for (let k = 0; k < winLength; k++) {
+                let nr = r + k * dr, nc = c + k * dc;
+                if (nr < 0 || nr >= size || nc < 0 || nc >= size) return null;
+                if (currentBoard[nr * size + nc] !== player) return null;
+                indices.push(nr * size + nc);
+            }
+            return indices;
+        };
+
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                let res = check(r, c, 0, 1) || check(r, c, 1, 0) || check(r, c, 1, 1) || check(r, c, 1, -1);
+                if (res) return { indices: res };
+            }
+        }
+        return null;
+    }
+
+    function endGame(draw, winData) {
+        gameActive = false;
+        if (draw) {
+            showWinModal("Seri", "#a0a0b0");
+        } else {
+            drawWinningLine(winData.indices);
+            launchConfetti();
+            showWinModal(currentPlayer, currentPlayer === 'X' ? 'var(--x-color)' : 'var(--o-color)');
+        }
+    }
+
+    function drawWinningLine(indices) {
+        const wrapperRect = document.querySelector('.game-board-wrapper').getBoundingClientRect();
+        const start = document.querySelector(`[data-index='${indices[0]}']`).getBoundingClientRect();
+        const end = document.querySelector(`[data-index='${indices[indices.length-1]}']`).getBoundingClientRect();
+
+        ctx.beginPath();
+        ctx.moveTo(start.left - wrapperRect.left + start.width/2, start.top - wrapperRect.top + start.height/2);
+        ctx.lineTo(end.left - wrapperRect.left + end.width/2, end.top - wrapperRect.top + end.height/2);
+        ctx.lineWidth = size > 10 ? 4 : 8;
+        ctx.strokeStyle = currentPlayer === 'X' ? '#4cc9f0' : '#f72585';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+    }
+
+    function showWinModal(winner, color) {
+        setTimeout(() => {
+            modalTitle.innerText = winner === "Seri" ? "Permainan Selesai" : "Pemenang!";
+            modalWinner.innerText = winner === "Seri" ? "SERI" : winner;
+            modalWinner.style.color = color.startsWith('var') ? `var(--${winner.toLowerCase()}-color)` : color;
+            winModal.classList.add('show');
+        }, 600);
+    }
+
+    function launchConfetti() {
+        confettiParticles = [];
+        const colors = ['#4cc9f0', '#f72585', '#4361ee', '#ffffff'];
+        for (let i = 0; i < 100; i++) {
+            confettiParticles.push({
+                x: window.innerWidth / 2, y: window.innerHeight / 2,
+                r: Math.random() * 5 + 2, dx: (Math.random() - 0.5) * 10, dy: (Math.random() - 0.5) * 10,
+                color: colors[Math.floor(Math.random() * colors.length)], tilt: Math.random() * 10
+            });
+        }
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach(p => {
+            p.y += p.dy + 2; p.x += p.dx;
+            confettiCtx.beginPath(); confettiCtx.fillStyle = p.color;
+            confettiCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); confettiCtx.fill();
+        });
+        if (confettiParticles.some(p => p.y < window.innerHeight)) {
+            confettiAnimationId = requestAnimationFrame(animateConfetti);
+        }
+    }
+
+    function stopConfetti() {
+        if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // Event Listeners
+    resetButton.addEventListener('click', initGame);
+    modalRestart.addEventListener('click', initGame);
+    
+    // Reset otomatis saat pengaturan berubah
+    gridSizeSelect.addEventListener('change', initGame);
+    gameModeSelect.addEventListener('change', initGame);
+    difficultySelect.addEventListener('change', initGame);
+
+    window.addEventListener('resize', resizeCanvas);
+    document.addEventListener('DOMContentLoaded', initGame);
+</script>
+
+</body>
+</html>
