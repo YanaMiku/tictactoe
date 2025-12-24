@@ -47,16 +47,33 @@
             z-index: 10;
         }
 
+        /* Typewriter Styling */
         h1 {
-            font-size: 2.2rem;
+            font-size: 2.5rem;
             margin-bottom: 10px;
             text-transform: uppercase;
-            letter-spacing: 3px;
+            letter-spacing: 5px;
             background: linear-gradient(to right, var(--x-color), var(--o-color));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
-            text-align: center;
+            min-height: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: var(--x-color);
+            margin-left: 5px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
         }
 
         .controls {
@@ -91,7 +108,6 @@
             min-width: 120px;
         }
 
-        /* Styling untuk dropdown yang dinonaktifkan */
         select:disabled {
             opacity: 0.4;
             cursor: not-allowed;
@@ -281,18 +297,20 @@
 </div>
 
 <div class="container">
-    <h1>Tic Tac Toe</h1>
+    <h1 id="typewriter-title">
+        <span id="text-target"></span><span class="cursor"></span>
+    </h1>
 
     <div class="controls">
         <select id="grid-size" title="Ukuran Papan"></select>
         <select id="game-mode" title="Mode Permainan">
             <option value="pvp">Pemain vs Pemain</option>
-            <option value="ai">Pemain vs AI</option>
+            <option value="ai" selected>Pemain vs AI</option>
         </select>
         <select id="difficulty" title="Tingkat Kesulitan AI">
             <option value="easy">AI: Mudah</option>
             <option value="normal">AI: Normal</option>
-            <option value="hard">AI: Sulit</option>
+            <option value="hard" selected>AI: Sulit</option>
         </select>
         <button id="reset-btn" class="primary-btn">Reset</button>
     </div>
@@ -341,6 +359,26 @@
     let confettiParticles = [];
     let confettiAnimationId = null;
 
+    // --- Typewriter Effect Logic ---
+    const fullText = "TIC TAC TOE";
+    const textTarget = document.getElementById('text-target');
+    let isTypingStarted = false;
+
+    function typeWriter(text, i = 0) {
+        if (i < text.length) {
+            textTarget.textContent += text.charAt(i);
+            setTimeout(() => typeWriter(text, i + 1), 150);
+        }
+    }
+
+    function startTypewriter() {
+        if (isTypingStarted) return;
+        isTypingStarted = true;
+        textTarget.textContent = "";
+        typeWriter(fullText);
+    }
+
+    // --- Core Game Logic ---
     function populateGridOptions() {
         for (let i = 3; i <= 16; i++) {
             const option = document.createElement('option');
@@ -352,7 +390,6 @@
     }
     populateGridOptions();
 
-    // Fungsi untuk mengontrol ketersediaan dropdown AI
     function updateDifficultyVisibility() {
         const isPvP = gameModeSelect.value === 'pvp';
         difficultySelect.disabled = isPvP;
@@ -476,22 +513,73 @@
 
         if (difficulty === 'easy') {
             move = available[Math.floor(Math.random() * available.length)];
-        } else {
-            // Normal & Hard: Coba menang atau blokir
+        } else if (difficulty === 'normal') {
             move = findWinningMove(aiPlayer);
             if (move === -1) move = findWinningMove(humanPlayer);
-            
-            // Jika Normal, terkadang masih random. Jika Hard, prioritaskan tengah atau random cerdas
-            if (move === -1) {
-                if (difficulty === 'hard' && board[Math.floor(board.length/2)] === '') {
-                    move = Math.floor(board.length/2);
-                } else {
-                    move = available[Math.floor(Math.random() * available.length)];
-                }
-            }
+            if (move === -1) move = available[Math.floor(Math.random() * available.length)];
+        } else {
+            move = getBestHeuristicMove();
         }
         
         if (move !== -1) makeMove(move);
+    }
+
+    function getBestHeuristicMove() {
+        const available = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+        let move = findWinningMove(aiPlayer);
+        if (move !== -1) return move;
+        move = findWinningMove(humanPlayer);
+        if (move !== -1) return move;
+
+        let bestScore = -Infinity;
+        let bestMoves = [];
+
+        available.forEach(idx => {
+            let score = evaluatePosition(idx);
+            if (size <= 5 && idx === Math.floor(board.length / 2)) score += 2;
+            if (score > bestScore) {
+                bestScore = score;
+                bestMoves = [idx];
+            } else if (score === bestScore) {
+                bestMoves.push(idx);
+            }
+        });
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function evaluatePosition(idx) {
+        let score = 0;
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        directions.forEach(([dr, dc]) => {
+            score += analyzeLine(r, c, dr, dc);
+        });
+        return score;
+    }
+
+    function analyzeLine(r, c, dr, dc) {
+        let lineScore = 0;
+        for (let startOffset = -(winLength - 1); startOffset <= 0; startOffset++) {
+            let aiCount = 0, humanCount = 0, possible = true;
+            for (let i = 0; i < winLength; i++) {
+                let currR = r + (startOffset + i) * dr;
+                let currC = c + (startOffset + i) * dc;
+                if (currR < 0 || currR >= size || currC < 0 || currC >= size) {
+                    possible = false;
+                    break;
+                }
+                const currentIdx = currR * size + currC;
+                const val = board[currentIdx];
+                if (val === aiPlayer) aiCount++;
+                else if (val === humanPlayer) humanCount++;
+            }
+            if (possible) {
+                if (humanCount === 0) lineScore += Math.pow(10, aiCount); 
+                if (aiCount === 0) lineScore += Math.pow(8, humanCount);
+            }
+        }
+        return lineScore;
     }
 
     function findWinningMove(player) {
@@ -519,7 +607,6 @@
             }
             return indices;
         };
-
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
                 let res = check(r, c, 0, 1) || check(r, c, 1, 0) || check(r, c, 1, 1) || check(r, c, 1, -1);
@@ -544,7 +631,6 @@
         const wrapperRect = document.querySelector('.game-board-wrapper').getBoundingClientRect();
         const start = document.querySelector(`[data-index='${indices[0]}']`).getBoundingClientRect();
         const end = document.querySelector(`[data-index='${indices[indices.length-1]}']`).getBoundingClientRect();
-
         ctx.beginPath();
         ctx.moveTo(start.left - wrapperRect.left + start.width/2, start.top - wrapperRect.top + start.height/2);
         ctx.lineTo(end.left - wrapperRect.left + end.width/2, end.top - wrapperRect.top + end.height/2);
@@ -596,14 +682,15 @@
     // Event Listeners
     resetButton.addEventListener('click', initGame);
     modalRestart.addEventListener('click', initGame);
-    
-    // Reset otomatis saat pengaturan berubah
     gridSizeSelect.addEventListener('change', initGame);
     gameModeSelect.addEventListener('change', initGame);
     difficultySelect.addEventListener('change', initGame);
 
     window.addEventListener('resize', resizeCanvas);
-    document.addEventListener('DOMContentLoaded', initGame);
+    document.addEventListener('DOMContentLoaded', () => {
+        initGame();
+        startTypewriter(); // Jalankan efek mengetik saat muat
+    });
 </script>
 
 </body>
