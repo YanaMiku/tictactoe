@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================
-           CSS (STYLING & ANIMASI)
+           CSS (STYLING & ANIMASI) - Dioptimalkan untuk layar desktop kecil
            ========================================= */
         :root {
             --bg-color: #1a1a2e;
@@ -32,10 +32,10 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             min-height: 100vh;
             overflow-x: hidden;
-            padding: 20px;
+            padding: 15px 10px;
         }
 
         .container {
@@ -43,16 +43,16 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
-            max-width: 600px;
+            max-width: 520px; /* Dikurangi dari 600px */
             z-index: 10;
         }
 
-        /* Typewriter Styling */
+        /* Typewriter Styling - Diperkecil */
         h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+            font-size: 2rem; /* Dikurangi dari 2.5rem */
+            margin-bottom: 8px;
             text-transform: uppercase;
-            letter-spacing: 5px;
+            letter-spacing: 4px;
             background: linear-gradient(to right, var(--x-color), var(--o-color));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -79,25 +79,25 @@
         .controls {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             background: var(--container-bg);
-            padding: 12px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
             width: 100%;
         }
 
         select, button {
-            padding: 8px 12px;
+            padding: 7px 10px;
             border-radius: 8px;
             border: none;
             font-weight: 600;
             cursor: pointer;
             outline: none;
             transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
         }
 
         select {
@@ -105,7 +105,7 @@
             color: white;
             border: 1px solid rgba(255,255,255,0.1);
             flex: 1;
-            min-width: 120px;
+            min-width: 100px;
         }
 
         select:disabled {
@@ -117,38 +117,38 @@
         button.primary-btn {
             background: linear-gradient(45deg, var(--x-color), #4361ee);
             color: white;
-            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.4);
         }
 
         button:hover:not(:disabled), select:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
         }
 
         .info-panel {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
-            margin-bottom: 15px;
+            gap: 4px;
+            margin-bottom: 12px;
             width: 100%;
         }
 
         .status {
-            font-size: 1.1rem;
-            padding: 6px 18px;
+            font-size: 1rem;
+            padding: 5px 15px;
             background: rgba(255,255,255,0.05);
             border-radius: 50px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .rule-text {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: #a0a0b0;
             background: rgba(0,0,0,0.2);
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 20px;
         }
 
@@ -156,12 +156,12 @@
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1; 
-            max-width: 500px; 
-            max-height: 500px;
-            padding: 8px;
+            max-width: 420px; /* Dikurangi dari 500px */
+            max-height: 420px;
+            padding: 6px;
             background: var(--container-bg);
-            border-radius: 15px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -238,24 +238,24 @@
 
         .modal-content {
             background: var(--container-bg);
-            padding: 30px;
-            border-radius: 20px;
+            padding: 25px;
+            border-radius: 18px;
             text-align: center;
             transform: scale(0.7);
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 0 40px rgba(0,0,0,0.8);
-            width: 320px;
+            box-shadow: 0 0 35px rgba(0,0,0,0.8);
+            width: 290px; /* Dikurangi dari 320px */
         }
 
         .win-modal.show .modal-content { transform: scale(1); }
 
-        .modal-title { font-size: 1.2rem; color: #a0a0b0; margin-bottom: 10px; }
+        .modal-title { font-size: 1.1rem; color: #a0a0b0; margin-bottom: 8px; }
 
         .modal-winner-display {
-            font-size: 5rem;
+            font-size: 4.2rem; /* Dikurangi dari 5rem */
             font-weight: 800;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             animation: pulse 1.5s infinite;
         }
 
@@ -268,19 +268,20 @@
         .modal-btn {
             background: linear-gradient(45deg, var(--x-color), #4361ee);
             color: white;
-            padding: 12px 25px;
-            font-size: 1.1rem;
+            padding: 10px 22px;
+            font-size: 1rem;
             border-radius: 50px;
             border: none;
             cursor: pointer;
             font-weight: bold;
-            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.5);
+            box-shadow: 0 5px 12px rgba(67, 97, 238, 0.5);
         }
 
         @media (max-width: 480px) {
-            h1 { font-size: 1.8rem; }
-            .game-board-wrapper { max-width: 95vw; }
-            .modal-winner-display { font-size: 4rem; }
+            h1 { font-size: 1.6rem; }
+            .game-board-wrapper { max-width: 92vw; max-height: 92vw; }
+            .modal-winner-display { font-size: 3.8rem; }
+            .container { max-width: 100%; padding: 0 10px; }
         }
     </style>
 </head>
@@ -689,7 +690,7 @@
     window.addEventListener('resize', resizeCanvas);
     document.addEventListener('DOMContentLoaded', () => {
         initGame();
-        startTypewriter(); // Jalankan efek mengetik saat muat
+        startTypewriter();
     });
 </script>
 
